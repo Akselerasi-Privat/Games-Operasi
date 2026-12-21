@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Penjumlahan — Belajar Bertahap</title>
+    <!-- Memuat Tailwind CSS untuk desain responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat font ramah anak yang mudah dibaca -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animasi lembut untuk umpan balik */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.3s ease-out forwards;
+        }
+        /* Menyembunyikan panah default pada input angka */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Tampilan rapi saat dicetak menjadi kertas soal */
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding-bottom: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-block {
+                display: block !important;
+            }
+            .soal-card {
+                break-inside: avoid;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+            #bank-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            .bank-item {
+                padding: 6px 8px !important;
+                font-size: 13px !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+    <!-- Header Utama -->
+    <header class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 text-white shadow-lg rounded-b-3xl mb-8">
+        <div class="max-w-5xl mx-auto px-4 py-7 sm:py-9 text-center">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-bold mb-3">
+                <span>🎯</span>
+                <span>Kelas 7 SMP • Belajar dari Dasar</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-wide mb-2">
+                Petualangan Matematika Dasar
+            </h1>
+            <p class="text-sky-100 text-base sm:text-lg max-w-2xl mx-auto font-medium">
+                Belajar pelan-pelan Penjumlahan, Pengurangan, Perkalian, dan Pembagian. Pahami contohnya dulu, lalu taklukkan soalnya!
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 space-y-8">
+
+        <!-- Panel Progres & Navigasi Tab -->
+        <section class="no-print bg-white rounded-3xl shadow-md p-4 sm:p-5 border-2 border-sky-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                        <span>🏆</span> Skor Kamu: 
+                        <span id="total-score" class="text-indigo-600 text-xl">0</span>
+                        <span class="text-slate-400 text-sm">/ <span id="total-max">160</span> soal benar</span>
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold rounded-xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <span>🖨️</span> Cetak Soal
+                    </button>
+                    <button onclick="resetAllAnswers()" class="px-4 py-2 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold rounded-xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <span>🔄</span> Ulangi Semua
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Progres -->
+            <div class="w-full bg-slate-100 rounded-full h-3.5 mb-5 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-3.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Pemilih Operasi Matematika -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4" id="op-tabs">
+                <button data-op="tambah" onclick="switchOperation('tambah')" class="op-btn p-2.5 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-lg">➕</span>
+                    <span>Penjumlahan</span>
+                </button>
+                <button data-op="kurang" onclick="switchOperation('kurang')" class="op-btn p-2.5 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-lg">➖</span>
+                    <span>Pengurangan</span>
+                </button>
+                <button data-op="kali" onclick="switchOperation('kali')" class="op-btn p-2.5 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-lg">✖️</span>
+                    <span>Perkalian</span>
+                </button>
+                <button data-op="bagi" onclick="switchOperation('bagi')" class="op-btn p-2.5 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-lg">➗</span>
+                    <span>Pembagian</span>
+                </button>
+            </div>
+
+            <!-- Tombol Navigasi Tahap -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="nav-tabs">
+                <button data-tab="materi" onclick="switchTab('materi')" class="tab-btn active-tab p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <span class="text-xl">📘</span>
+                    <span>Contoh & Trik</span>
+                </button>
+                <button data-tab="level1" onclick="switchTab('level1')" class="tab-btn p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <span class="text-xl">1️⃣</span>
+                    <span>Lv.1 Satuan</span>
+                </button>
+                <button data-tab="level2" onclick="switchTab('level2')" class="tab-btn p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <span class="text-xl">2️⃣</span>
+                    <span>Lv.2 Belasan</span>
+                </button>
+                <button data-tab="level3" onclick="switchTab('level3')" class="tab-btn p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer">
+                    <span class="text-xl">3️⃣</span>
+                    <span>Lv.3 Puluhan</span>
+                </button>
+                <button data-tab="level4" onclick="switchTab('level4')" class="tab-btn p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer col-span-2 sm:col-span-1">
+                    <span class="text-xl">4️⃣</span>
+                    <span>Lv.4 Ratusan</span>
+                </button>
+            </div>
+
+            <!-- Tombol Cepat ke Bank Soal 100 Soal -->
+            <div class="mt-3">
+                <button data-tab="bank" onclick="switchTab('bank')" class="tab-btn w-full p-3 rounded-2xl font-bold text-sm transition border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-lg">📚</span>
+                    <span>Bank Soal (100 Soal / Level) — Siap Cetak</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Kotak Pesan Notifikasi (Pengganti alert) -->
+        <div id="toast-box" class="hidden no-print pop-in rounded-2xl p-4 font-bold text-center shadow-md border-2"></div>
+
+        <!-- ======================================================= -->
+        <!-- BAGIAN 1: MATERI & CONTOH PENJUMLAHAN MUDAH DIPAHAMI    -->
+        <!-- ======================================================= -->
+        <section id="tab-materi" class="tab-content space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-indigo-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl">💡</span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-indigo-700">Panduan Mudah Belajar Penjumlahan</h2>
+                        <p class="text-slate-500 text-sm sm:text-base">Baca contoh ini pelan-pelan ya! Kalau sudah paham, lanjut ke Level 1 sampai Level 4.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+
+                    <!-- Contoh 1: Satuan -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 1</span>
+                            <span class="text-sky-700 font-bold text-sm">Penjumlahan Satuan</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Contoh: 6 + 3 = ?</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                            Angka <strong>6</strong> disimpan di kepala, lalu siapkan <strong>3 jari</strong>. Hitung maju setelah 6:
+                        </p>
+                        <div class="flex items-center justify-center gap-2 bg-white rounded-xl p-3 border border-sky-200 font-bold text-lg text-sky-700">
+                            <span class="px-2.5 py-1 bg-sky-100 rounded-lg">6</span>
+                            <span>→</span>
+                            <span>7, 8,</span>
+                            <span class="px-3 py-1 bg-emerald-500 text-white rounded-lg">9</span>
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 6 + 3 = 9 ✨</p>
+                    </div>
+
+                    <!-- Contoh 2: Belasan -->
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 2</span>
+                            <span class="text-amber-700 font-bold text-sm">Penjumlahan Belasan</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Contoh: 12 + 5 = ?</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                            Pecah angka <strong>12</strong> menjadi <strong>10 + 2</strong>. Tambahkan yang belakang dulu (satuan):
+                        </p>
+                        <div class="bg-white rounded-xl p-3 border border-amber-200 text-sm sm:text-base space-y-1 font-bold text-slate-700">
+                            <div class="flex justify-between">
+                                <span>• Satuan:</span>
+                                <span class="text-amber-600">2 + 5 = 7</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>• Gabungkan dengan 10:</span>
+                                <span class="text-emerald-600">10 + 7 = 17</span>
+                            </div>
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 12 + 5 = 17 ✨</p>
+                    </div>
+
+                    <!-- Contoh 3: Puluhan Biasa (Tanpa Menyimpan) -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 3</span>
+                            <span class="text-emerald-700 font-bold text-sm">Puluhan Biasa</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Contoh: 23 + 14 = ?</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                            Susun ke bawah sejajar. <strong>Aturan emas:</strong> selalu jumlahkan dari sebelah <strong>KANAN</strong> (satuan) dulu!
+                        </p>
+                        <div class="flex items-center justify-center gap-6 bg-white rounded-xl p-4 border border-emerald-200">
+                            <div class="font-mono text-2xl font-bold text-right leading-snug">
+                                <div class="text-slate-800"><span class="text-blue-600">2</span><span class="text-orange-500">3</span></div>
+                                <div class="text-slate-800 border-b-4 border-slate-700 pb-1">+ <span class="text-blue-600">1</span><span class="text-orange-500">4</span></div>
+                                <div class="pt-1"><span class="text-blue-600">3</span><span class="text-orange-500">7</span></div>
+                            </div>
+                            <div class="text-xs sm:text-sm space-y-2 font-bold">
+                                <div class="text-orange-600">1. Kanan (satuan): 3 + 4 = 7</div>
+                                <div class="text-blue-600">2. Kiri (puluhan): 2 + 1 = 3</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contoh 4: Penjumlahan Dengan Menyimpan -->
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 4</span>
+                            <span class="text-rose-700 font-bold text-sm">Puluhan Menyimpan</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Contoh: 27 + 15 = ?</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                            Kalau hasil satuan lebih dari 9, tulis angka <strong>belakangnya</strong> saja, angka <strong>depannya disimpan</strong> di atas!
+                        </p>
+                        <div class="flex items-center justify-center gap-5 bg-white rounded-xl p-4 border border-rose-200">
+                            <div class="font-mono text-2xl font-bold text-right leading-snug">
+                                <div class="text-xs text-rose-500 font-extrabold pr-5 animate-bounce">simpan 1</div>
+                                <div class="text-slate-800"><span class="text-blue-600">2</span><span class="text-orange-500">7</span></div>
+                                <div class="text-slate-800 border-b-4 border-slate-700 pb-1">+ <span class="text-blue-600">1</span><span class="text-orange-500">5</span></div>
+                                <div class="pt-1"><span class="text-blue-600">4</span><span class="text-orange-500">2</span></div>
+                            </div>
+                            <div class="text-xs sm:text-sm space-y-1.5 font-bold">
+                                <div class="text-orange-600">1. Kanan: 7 + 5 = 12</div>
+                                <div class="text-rose-600">→ Tulis <strong>2</strong>, simpan <strong>1</strong></div>
+                                <div class="text-blue-600">2. Kiri: <strong>1</strong> + 2 + 1 = 4</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Contoh 5: Ratusan (Lebar Penuh) -->
+                <div class="mt-6 bg-violet-50 border-2 border-violet-200 rounded-2xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="bg-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 5 (BONUS)</span>
+                        <span class="text-violet-700 font-bold text-sm">Penjumlahan Ratusan Menyimpan</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Contoh: 145 + 238 = ?</h3>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 bg-white rounded-xl p-4 border border-violet-200">
+                        <div class="font-mono text-2xl sm:text-3xl font-bold text-right leading-snug">
+                            <div class="text-xs text-rose-500 font-extrabold pr-6">simpan 1</div>
+                            <div><span class="text-purple-600">1</span><span class="text-blue-600">4</span><span class="text-orange-500">5</span></div>
+                            <div class="border-b-4 border-slate-700 pb-1">+ <span class="text-purple-600">2</span><span class="text-blue-600">3</span><span class="text-orange-500">8</span></div>
+                            <div class="pt-1"><span class="text-purple-600">3</span><span class="text-blue-600">8</span><span class="text-orange-500">3</span></div>
+                        </div>
+                        <div class="text-sm space-y-2 font-bold">
+                            <div class="text-orange-600">1. Satuan (kanan): 5 + 8 = 13 → tulis <strong>3</strong>, simpan <strong>1</strong></div>
+                            <div class="text-blue-600">2. Puluhan (tengah): <strong>1</strong> + 4 + 3 = <strong>8</strong></div>
+                            <div class="text-purple-600">3. Ratusan (kiri): 1 + 2 = <strong>3</strong></div>
+                            <div class="text-emerald-700 pt-1">Hasil akhirnya adalah <strong>383</strong>! 🎉</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Mulai Latihan -->
+                <div class="mt-6 text-center no-print">
+                    <button onclick="switchTab('level1')" class="px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-lg rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 cursor-pointer">
+                        Siap! Mulai Kerjakan Level 1 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wadah Materi Dinamis untuk Pengurangan, Perkalian, dan Pembagian -->
+        <section id="tab-materi-kurang" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-rose-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl">➖</span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-rose-700">Panduan Mudah Belajar Pengurangan</h2>
+                        <p class="text-slate-500 text-sm sm:text-base">Pengurangan artinya mengambil sebagian. Pelajari contoh biasa sampai teknik meminjam ya!</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                        <span class="bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 1 • SATUAN</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 8 − 3 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Angka <strong>8</strong> di kepala, hitung mundur <strong>3 langkah</strong>:</p>
+                        <div class="flex items-center justify-center gap-2 bg-white rounded-xl p-3 border border-sky-200 font-bold text-lg text-sky-700">
+                            <span class="px-2.5 py-1 bg-sky-100 rounded-lg">8</span>
+                            <span>→</span>
+                            <span>7, 6,</span>
+                            <span class="px-3 py-1 bg-emerald-500 text-white rounded-lg">5</span>
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 8 − 3 = 5 ✨</p>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+                        <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 2 • BELASAN</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 15 − 4 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Kurangi angka belakangnya (satuan) dulu:</p>
+                        <div class="bg-white rounded-xl p-3 border border-amber-200 text-sm space-y-1 font-bold text-slate-700">
+                            <div class="flex justify-between"><span>• Satuan:</span><span class="text-amber-600">5 − 4 = 1</span></div>
+                            <div class="flex justify-between"><span>• Gabung dengan 10:</span><span class="text-emerald-600">10 + 1 = 11</span></div>
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 15 − 4 = 11 ✨</p>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                        <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 3 • PULUHAN BIASA</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 37 − 12 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Susun ke bawah sejajar, hitung dari <strong>kanan</strong> dulu:</p>
+                        <div class="flex items-center justify-center gap-6 bg-white rounded-xl p-4 border border-emerald-200">
+                            <div class="font-mono text-2xl font-bold text-right leading-snug">
+                                <div><span class="text-blue-600">3</span><span class="text-orange-500">7</span></div>
+                                <div class="border-b-4 border-slate-700 pb-1">− <span class="text-blue-600">1</span><span class="text-orange-500">2</span></div>
+                                <div class="pt-1"><span class="text-blue-600">2</span><span class="text-orange-500">5</span></div>
+                            </div>
+                            <div class="text-xs sm:text-sm space-y-1.5 font-bold">
+                                <div class="text-orange-600">1. Kanan: 7 − 2 = 5</div>
+                                <div class="text-blue-600">2. Kiri: 3 − 1 = 2</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5">
+                        <span class="bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 4 • MEMINJAM</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 42 − 15 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Karena 2 tidak cukup dikurangi 5, <strong>pinjam 1 puluhan</strong> dari angka 4 (4 jadi 3, 2 jadi 12):</p>
+                        <div class="flex items-center justify-center gap-5 bg-white rounded-xl p-4 border border-rose-200">
+                            <div class="font-mono text-2xl font-bold text-right leading-snug">
+                                <div class="text-xs text-rose-500 font-extrabold">3 &nbsp;12</div>
+                                <div><span class="text-blue-600 line-through">4</span><span class="text-orange-500 line-through">2</span></div>
+                                <div class="border-b-4 border-slate-700 pb-1">− <span class="text-blue-600">1</span><span class="text-orange-500">5</span></div>
+                                <div class="pt-1"><span class="text-blue-600">2</span><span class="text-orange-500">7</span></div>
+                            </div>
+                            <div class="text-xs sm:text-sm space-y-1.5 font-bold">
+                                <div class="text-orange-600">1. Kanan: 12 − 5 = 7</div>
+                                <div class="text-blue-600">2. Kiri: 3 − 1 = 2</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center no-print">
+                    <button onclick="switchTab('level1')" class="px-8 py-3.5 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-lg rounded-2xl shadow-lg transition cursor-pointer">
+                        Siap! Mulai Kerjakan Level 1 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-materi-kali" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-amber-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl">✖️</span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-amber-700">Panduan Mudah Belajar Perkalian</h2>
+                        <p class="text-slate-500 text-sm sm:text-base">Rahasia perkalian itu mudah: perkalian hanyalah <strong>penjumlahan yang diulang-ulang!</strong></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                        <span class="bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 1 • KONSEP DASAR</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 3 × 4 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Artinya ada <strong>3 kotak</strong>, masing-masing berisi angka <strong>4</strong>:</p>
+                        <div class="bg-white rounded-xl p-3 border border-sky-200 text-center font-bold text-lg text-sky-700">
+                            4 + 4 + 4 = <span class="px-2.5 py-0.5 bg-emerald-500 text-white rounded-lg">12</span>
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 3 × 4 = 12 ✨</p>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+                        <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 2 • TRIK ANGKA 0, 1, & 10</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Jalan Pintas Cepat!</h3>
+                        <div class="bg-white rounded-xl p-3 border border-amber-200 text-sm space-y-1.5 font-bold text-slate-700">
+                            <div>• Dikali <strong>0</strong> = selalu <strong>0</strong> (contoh: 7 × 0 = 0)</div>
+                            <div>• Dikali <strong>1</strong> = angka itu sendiri (contoh: 8 × 1 = 8)</div>
+                            <div>• Dikali <strong>10</strong> = tinggal tambah 0 di belakang (contoh: 6 × 10 = 60)</div>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5">
+                        <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 3 • PULUHAN × SATUAN</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 12 × 3 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Kalikan dari angka sebelah <strong>kanan</strong> (satuan) dulu:</p>
+                        <div class="flex items-center justify-center gap-6 bg-white rounded-xl p-4 border border-emerald-200">
+                            <div class="font-mono text-2xl font-bold text-right leading-snug">
+                                <div><span class="text-blue-600">1</span><span class="text-orange-500">2</span></div>
+                                <div class="border-b-4 border-slate-700 pb-1">× <span class="text-purple-600">3</span></div>
+                                <div class="pt-1"><span class="text-blue-600">3</span><span class="text-orange-500">6</span></div>
+                            </div>
+                            <div class="text-xs sm:text-sm space-y-1.5 font-bold">
+                                <div class="text-orange-600">1. Kanan: 2 × 3 = 6</div>
+                                <div class="text-blue-600">2. Kiri: 1 × 3 = 3</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5">
+                        <span class="bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 4 • PERKALIAN MENYIMPAN</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 24 × 3 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Sama seperti penjumlahan, kalau hasilnya lebih dari 9, <strong>simpan</strong> angka depannya!</p>
+                        <div class="flex items-center justify-center gap-5 bg-white rounded-xl p-4 border border-rose-200">
+                            <div class="font-mono text-2xl font-bold text-right leading-snug">
+                                <div class="text-xs text-rose-500 font-extrabold pr-4">simpan 1</div>
+                                <div><span class="text-blue-600">2</span><span class="text-orange-500">4</span></div>
+                                <div class="border-b-4 border-slate-700 pb-1">× <span class="text-purple-600">3</span></div>
+                                <div class="pt-1"><span class="text-blue-600">7</span><span class="text-orange-500">2</span></div>
+                            </div>
+                            <div class="text-xs sm:text-sm space-y-1 font-bold">
+                                <div class="text-orange-600">1. 4 × 3 = 12 → tulis <strong>2</strong>, simpan <strong>1</strong></div>
+                                <div class="text-blue-600">2. (2 × 3) + 1 = 6 + 1 = <strong>7</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center no-print">
+                    <button onclick="switchTab('level1')" class="px-8 py-3.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white font-bold text-lg rounded-2xl shadow-lg transition cursor-pointer">
+                        Siap! Mulai Kerjakan Level 1 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-materi-bagi" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-teal-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl">➗</span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-teal-700">Panduan Mudah Belajar Pembagian</h2>
+                        <p class="text-slate-500 text-sm sm:text-base">Pembagian artinya <strong>membagi sama rata</strong>, dan itu adalah kebalikan dari perkalian!</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                        <span class="bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 1 • BAGI RATA</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 12 ÷ 3 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Tanya dalam hati: <strong>"3 dikali berapa supaya hasilnya 12?"</strong></p>
+                        <div class="bg-white rounded-xl p-3 border border-sky-200 text-center font-bold text-lg text-sky-700">
+                            3 × <span class="px-2.5 py-0.5 bg-emerald-500 text-white rounded-lg">4</span> = 12
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 12 ÷ 3 = 4 ✨</p>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+                        <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 2 • PENGURANGAN BERULANG</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 15 ÷ 5 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Kurangi terus dengan 5 sampai habis (0), lalu hitung berapa kali menguranginya:</p>
+                        <div class="bg-white rounded-xl p-3 border border-amber-200 text-center font-bold text-sm sm:text-base text-slate-700">
+                            15 − 5 − 5 − 5 = 0 <br>
+                            <span class="text-amber-600">(ada 3 kali pengurangan)</span>
+                        </div>
+                        <p class="text-center font-bold text-emerald-700 mt-3">Jadi, 15 ÷ 5 = 3 ✨</p>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 md:col-span-2">
+                        <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">LANGKAH 3 • PULUHAN & RATUSAN</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">Contoh: 48 ÷ 2 = ?</h3>
+                        <p class="text-slate-600 text-sm mb-3">Kalau angkanya mudah, bagi satu per satu dari <strong>kiri</strong> (puluhan) ke kanan (satuan):</p>
+                        <div class="bg-white rounded-xl p-4 border border-emerald-200 text-sm sm:text-base font-bold flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <div class="text-blue-600">1. Kiri: 4 ÷ 2 = <strong>2</strong></div>
+                            <span class="hidden sm:inline text-slate-300">|</span>
+                            <div class="text-orange-600">2. Kanan: 8 ÷ 2 = <strong>4</strong></div>
+                            <span class="hidden sm:inline text-slate-300">|</span>
+                            <div class="text-emerald-700">Gabungkan → <strong>24</strong> 🎉</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center no-print">
+                    <button onclick="switchTab('level1')" class="px-8 py-3.5 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-bold text-lg rounded-2xl shadow-lg transition cursor-pointer">
+                        Siap! Mulai Kerjakan Level 1 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wadah Soal Level 1 - 4 (Akan diisi otomatis oleh JavaScript) -->
+        <section id="tab-level1" class="tab-content hidden print-block"></section>
+        <section id="tab-level2" class="tab-content hidden print-block"></section>
+        <section id="tab-level3" class="tab-content hidden print-block"></section>
+        <section id="tab-level4" class="tab-content hidden print-block"></section>
+
+        <!-- Bagian Bank Soal 100 Soal Siap Cetak -->
+        <section id="tab-bank" class="tab-content hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-indigo-200">
+                <!-- Kontrol Bank Soal (disembunyikan saat dicetak) -->
+                <div class="no-print space-y-4 mb-6 pb-5 border-b-2 border-slate-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold text-indigo-700 flex items-center gap-2">
+                                <span>📚</span> Bank Soal Siap Cetak
+                            </h2>
+                            <p class="text-slate-500 text-sm">Tersedia 100 soal untuk setiap level. Acak soal baru kapan saja lalu langsung cetak!</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="generateBankQuestions()" class="px-4 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold rounded-xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+                                <span>🔄</span> Acak 100 Soal Baru
+                            </button>
+                            <button onclick="printBankOnly()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                                <span>🖨️</span> Cetak 100 Soal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Pilih Operasi</label>
+                            <select id="bank-op-select" onchange="generateBankQuestions()" class="w-full p-2.5 rounded-xl border-2 border-slate-200 font-bold text-slate-700 bg-slate-50 focus:outline-none focus:border-indigo-400">
+                                <option value="tambah">➕ Penjumlahan</option>
+                                <option value="kurang">➖ Pengurangan</option>
+                                <option value="kali">✖️ Perkalian</option>
+                                <option value="bagi">➗ Pembagian</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Pilih Level</label>
+                            <select id="bank-level-select" onchange="generateBankQuestions()" class="w-full p-2.5 rounded-xl border-2 border-slate-200 font-bold text-slate-700 bg-slate-50 focus:outline-none focus:border-indigo-400">
+                                <option value="level1">Level 1 (Satuan / Dasar)</option>
+                                <option value="level2">Level 2 (Belasan / Lanjutan)</option>
+                                <option value="level3">Level 3 (Puluhan)</option>
+                                <option value="level4">Level 4 (Ratusan / Menyimpan)</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-amber-50 cursor-pointer select-none">
+                            <input type="checkbox" id="bank-show-answers" onchange="renderBankGrid()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                            <span class="text-sm font-bold text-slate-700">Tampilkan Kunci Jawaban</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Header Lembar Cetak (selalu terlihat rapi di layar & kertas) -->
+                <div class="mb-5 pb-3 border-b-2 border-dashed border-slate-300 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <h3 id="bank-title" class="text-xl font-bold text-slate-800">Bank Soal Penjumlahan — Level 1</h3>
+                        <p class="text-xs text-slate-500 font-semibold">Jumlah: 100 Soal Latihan Bertahap • Kelas 7 SMP</p>
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-600 flex gap-4">
+                        <span>Nama: ___________________</span>
+                        <span>Nilai: ______</span>
+                    </div>
+                </div>
+
+                <!-- Grid 100 Soal -->
+                <div id="bank-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Operasi aktif saat ini ('tambah', 'kurang', 'kali', 'bagi')
+        let currentOp = 'tambah';
+
+        // Data lengkap seluruh operasi dan soal bertahap
+        const operationsData = {
+            tambah: {
+                symbol: '+',
+                materiTabId: 'tab-materi',
+                levels: [
+                    {
+                        id: 'level1', tabLabel: 'Lv.1 Satuan', title: 'Level 1: Penjumlahan Satuan', badge: 'Mudah', colorClass: 'sky', icon: '1️⃣',
+                        description: 'Pemanasan dulu yuk! Jumlahkan angka satuan berikut dengan teliti.',
+                        nextTab: 'level2', nextLabel: 'Lanjut ke Level 2 (Belasan) ➡️',
+                        questions: [
+                            { a: 2, b: 3, type: 'Biasa' }, { a: 4, b: 5, type: 'Biasa' }, { a: 1, b: 7, type: 'Biasa' }, { a: 5, b: 3, type: 'Biasa' }, { a: 6, b: 2, type: 'Biasa' },
+                            { a: 4, b: 4, type: 'Biasa' }, { a: 7, b: 4, type: 'Hasil Belasan' }, { a: 8, b: 5, type: 'Hasil Belasan' }, { a: 9, b: 6, type: 'Hasil Belasan' }, { a: 8, b: 9, type: 'Hasil Belasan' }
+                        ]
+                    },
+                    {
+                        id: 'level2', tabLabel: 'Lv.2 Belasan', title: 'Level 2: Penjumlahan Belasan', badge: 'Seru', colorClass: 'amber', icon: '2️⃣',
+                        description: 'Sekarang kita naik tingkat ke angka belasan (11 sampai 19). Bisa pecah satuan dulu ya!',
+                        nextTab: 'level3', nextLabel: 'Lanjut ke Level 3 (Puluhan) ➡️',
+                        questions: [
+                            { a: 11, b: 3, type: 'Biasa' }, { a: 12, b: 6, type: 'Biasa' }, { a: 14, b: 4, type: 'Biasa' }, { a: 15, b: 2, type: 'Biasa' }, { a: 13, b: 6, type: 'Biasa' },
+                            { a: 16, b: 7, type: 'Menyimpan' }, { a: 18, b: 5, type: 'Menyimpan' }, { a: 14, b: 12, type: 'Biasa' }, { a: 17, b: 11, type: 'Biasa' }, { a: 15, b: 16, type: 'Menyimpan' }
+                        ]
+                    },
+                    {
+                        id: 'level3', tabLabel: 'Lv.3 Puluhan', title: 'Level 3: Penjumlahan Puluhan', badge: 'Menantang', colorClass: 'emerald', icon: '3️⃣',
+                        description: 'Ingat aturan emasnya: susun ke bawah, hitung dari kanan dulu. Jangan lupa angka yang disimpan!',
+                        nextTab: 'level4', nextLabel: 'Lanjut ke Level 4 (Ratusan) ➡️',
+                        questions: [
+                            { a: 21, b: 15, type: 'Biasa' }, { a: 32, b: 24, type: 'Biasa' }, { a: 45, b: 13, type: 'Biasa' }, { a: 52, b: 36, type: 'Biasa' }, { a: 60, b: 28, type: 'Biasa' },
+                            { a: 27, b: 15, type: 'Menyimpan' }, { a: 38, b: 24, type: 'Menyimpan' }, { a: 49, b: 16, type: 'Menyimpan' }, { a: 56, b: 27, type: 'Menyimpan' }, { a: 68, b: 25, type: 'Menyimpan' }
+                        ]
+                    },
+                    {
+                        id: 'level4', tabLabel: 'Lv.4 Ratusan', title: 'Level 4: Penjumlahan Ratusan', badge: 'Jagoan', colorClass: 'violet', icon: '4️⃣',
+                        description: 'Tahap terakhir! Hitung pelan-pelan dari satuan, puluhan, lalu ratusan. Kamu pasti bisa!',
+                        nextTab: 'materi', nextLabel: 'Kembali ke Panduan 📘',
+                        questions: [
+                            { a: 120, b: 135, type: 'Biasa' }, { a: 214, b: 142, type: 'Biasa' }, { a: 305, b: 241, type: 'Biasa' }, { a: 412, b: 356, type: 'Biasa' }, { a: 523, b: 164, type: 'Biasa' },
+                            { a: 145, b: 128, type: 'Menyimpan' }, { a: 236, b: 147, type: 'Menyimpan' }, { a: 318, b: 265, type: 'Menyimpan' }, { a: 472, b: 154, type: 'Menyimpan' }, { a: 368, b: 245, type: 'Menyimpan' }
+                        ]
+                    }
+                ]
+            },
+            kurang: {
+                symbol: '−',
+                materiTabId: 'tab-materi-kurang',
+                levels: [
+                    {
+                        id: 'level1', tabLabel: 'Lv.1 Satuan', title: 'Level 1: Pengurangan Satuan', badge: 'Mudah', colorClass: 'sky', icon: '1️⃣',
+                        description: 'Hitung mundur pelan-pelan untuk menyelesaikan pengurangan satuan ini.',
+                        nextTab: 'level2', nextLabel: 'Lanjut ke Level 2 (Belasan) ➡️',
+                        questions: [
+                            { a: 5, b: 2, type: 'Biasa' }, { a: 7, b: 3, type: 'Biasa' }, { a: 8, b: 4, type: 'Biasa' }, { a: 9, b: 5, type: 'Biasa' }, { a: 6, b: 1, type: 'Biasa' },
+                            { a: 9, b: 2, type: 'Biasa' }, { a: 8, b: 3, type: 'Biasa' }, { a: 7, b: 5, type: 'Biasa' }, { a: 9, b: 7, type: 'Biasa' }, { a: 8, b: 6, type: 'Biasa' }
+                        ]
+                    },
+                    {
+                        id: 'level2', tabLabel: 'Lv.2 Belasan', title: 'Level 2: Pengurangan Belasan', badge: 'Seru', colorClass: 'amber', icon: '2️⃣',
+                        description: 'Kurangi angka satuan terlebih dahulu, lalu perhatikan yang perlu meminjam.',
+                        nextTab: 'level3', nextLabel: 'Lanjut ke Level 3 (Puluhan) ➡️',
+                        questions: [
+                            { a: 14, b: 2, type: 'Biasa' }, { a: 16, b: 4, type: 'Biasa' }, { a: 18, b: 5, type: 'Biasa' }, { a: 19, b: 7, type: 'Biasa' }, { a: 17, b: 3, type: 'Biasa' },
+                            { a: 12, b: 5, type: 'Meminjam' }, { a: 14, b: 6, type: 'Meminjam' }, { a: 15, b: 8, type: 'Meminjam' }, { a: 13, b: 7, type: 'Meminjam' }, { a: 16, b: 9, type: 'Meminjam' }
+                        ]
+                    },
+                    {
+                        id: 'level3', tabLabel: 'Lv.3 Puluhan', title: 'Level 3: Pengurangan Puluhan', badge: 'Menantang', colorClass: 'emerald', icon: '3️⃣',
+                        description: 'Susun ke bawah dan kurangi dari kanan dulu. Kalau atas lebih kecil, pinjam dari kiri!',
+                        nextTab: 'level4', nextLabel: 'Lanjut ke Level 4 (Ratusan) ➡️',
+                        questions: [
+                            { a: 35, b: 12, type: 'Biasa' }, { a: 48, b: 23, type: 'Biasa' }, { a: 57, b: 14, type: 'Biasa' }, { a: 69, b: 35, type: 'Biasa' }, { a: 76, b: 24, type: 'Biasa' },
+                            { a: 42, b: 15, type: 'Meminjam' }, { a: 53, b: 26, type: 'Meminjam' }, { a: 61, b: 18, type: 'Meminjam' }, { a: 74, b: 29, type: 'Meminjam' }, { a: 80, b: 35, type: 'Meminjam' }
+                        ]
+                    },
+                    {
+                        id: 'level4', tabLabel: 'Lv.4 Ratusan', title: 'Level 4: Pengurangan Ratusan', badge: 'Jagoan', colorClass: 'violet', icon: '4️⃣',
+                        description: 'Selesaikan pengurangan ratusan ini dengan teliti dari kanan ke kiri.',
+                        nextTab: 'materi', nextLabel: 'Kembali ke Panduan 📘',
+                        questions: [
+                            { a: 256, b: 123, type: 'Biasa' }, { a: 389, b: 145, type: 'Biasa' }, { a: 478, b: 234, type: 'Biasa' }, { a: 560, b: 240, type: 'Biasa' }, { a: 695, b: 372, type: 'Biasa' },
+                            { a: 342, b: 128, type: 'Meminjam' }, { a: 451, b: 236, type: 'Meminjam' }, { a: 520, b: 145, type: 'Meminjam' }, { a: 634, b: 278, type: 'Meminjam' }, { a: 700, b: 245, type: 'Meminjam' }
+                        ]
+                    }
+                ]
+            },
+            kali: {
+                symbol: '×',
+                materiTabId: 'tab-materi-kali',
+                levels: [
+                    {
+                        id: 'level1', tabLabel: 'Lv.1 Dasar', title: 'Level 1: Perkalian 1 sampai 5', badge: 'Mudah', colorClass: 'sky', icon: '1️⃣',
+                        description: 'Ingat! Perkalian adalah penjumlahan berulang. Mulai dari angka kecil dulu ya.',
+                        nextTab: 'level2', nextLabel: 'Lanjut ke Level 2 (Angka 6–9) ➡️',
+                        questions: [
+                            { a: 2, b: 3, type: 'Biasa' }, { a: 3, b: 3, type: 'Biasa' }, { a: 4, b: 2, type: 'Biasa' }, { a: 5, b: 3, type: 'Biasa' }, { a: 2, b: 6, type: 'Biasa' },
+                            { a: 3, b: 5, type: 'Biasa' }, { a: 4, b: 4, type: 'Biasa' }, { a: 5, b: 4, type: 'Biasa' }, { a: 4, b: 5, type: 'Biasa' }, { a: 5, b: 5, type: 'Biasa' }
+                        ]
+                    },
+                    {
+                        id: 'level2', tabLabel: 'Lv.2 Angka 6–9', title: 'Level 2: Perkalian 6 sampai 10', badge: 'Seru', colorClass: 'amber', icon: '2️⃣',
+                        description: 'Mantapkan perkalian satuan lanjutan dan trik angka 10.',
+                        nextTab: 'level3', nextLabel: 'Lanjut ke Level 3 (Puluhan) ➡️',
+                        questions: [
+                            { a: 6, b: 3, type: 'Biasa' }, { a: 7, b: 2, type: 'Biasa' }, { a: 8, b: 3, type: 'Biasa' }, { a: 9, b: 2, type: 'Biasa' }, { a: 6, b: 4, type: 'Biasa' },
+                            { a: 7, b: 4, type: 'Biasa' }, { a: 8, b: 5, type: 'Biasa' }, { a: 9, b: 4, type: 'Biasa' }, { a: 6, b: 6, type: 'Menantang' }, { a: 7, b: 10, type: 'Trik 10' }
+                        ]
+                    },
+                    {
+                        id: 'level3', tabLabel: 'Lv.3 Puluhan', title: 'Level 3: Puluhan × Satuan Biasa', badge: 'Menantang', colorClass: 'emerald', icon: '3️⃣',
+                        description: 'Kalikan angka belakangnya dulu, baru angka depannya!',
+                        nextTab: 'level4', nextLabel: 'Lanjut ke Level 4 (Menyimpan) ➡️',
+                        questions: [
+                            { a: 11, b: 4, type: 'Biasa' }, { a: 12, b: 3, type: 'Biasa' }, { a: 13, b: 2, type: 'Biasa' }, { a: 14, b: 2, type: 'Biasa' }, { a: 21, b: 3, type: 'Biasa' },
+                            { a: 22, b: 4, type: 'Biasa' }, { a: 23, b: 2, type: 'Biasa' }, { a: 31, b: 3, type: 'Biasa' }, { a: 32, b: 2, type: 'Biasa' }, { a: 40, b: 2, type: 'Biasa' }
+                        ]
+                    },
+                    {
+                        id: 'level4', tabLabel: 'Lv.4 Menyimpan', title: 'Level 4: Puluhan × Satuan Menyimpan', badge: 'Jagoan', colorClass: 'violet', icon: '4️⃣',
+                        description: 'Jangan lupa tambahkan angka yang disimpan setelah mengalikan puluhan.',
+                        nextTab: 'materi', nextLabel: 'Kembali ke Panduan 📘',
+                        questions: [
+                            { a: 15, b: 3, type: 'Menyimpan' }, { a: 16, b: 2, type: 'Menyimpan' }, { a: 18, b: 2, type: 'Menyimpan' }, { a: 24, b: 3, type: 'Menyimpan' }, { a: 25, b: 3, type: 'Menyimpan' },
+                            { a: 26, b: 2, type: 'Menyimpan' }, { a: 35, b: 2, type: 'Menyimpan' }, { a: 14, b: 4, type: 'Menyimpan' }, { a: 23, b: 4, type: 'Menyimpan' }, { a: 34, b: 3, type: 'Menyimpan' }
+                        ]
+                    }
+                ]
+            },
+            bagi: {
+                symbol: '÷',
+                materiTabId: 'tab-materi-bagi',
+                levels: [
+                    {
+                        id: 'level1', tabLabel: 'Lv.1 Dasar', title: 'Level 1: Pembagian Dasar', badge: 'Mudah', colorClass: 'sky', icon: '1️⃣',
+                        description: 'Ingat kebalikannya! Contoh: 6 ÷ 2 artinya 2 dikali berapa supaya jadi 6?',
+                        nextTab: 'level2', nextLabel: 'Lanjut ke Level 2 (Belasan) ➡️',
+                        questions: [
+                            { a: 4, b: 2, type: 'Biasa' }, { a: 6, b: 2, type: 'Biasa' }, { a: 8, b: 2, type: 'Biasa' }, { a: 6, b: 3, type: 'Biasa' }, { a: 9, b: 3, type: 'Biasa' },
+                            { a: 8, b: 4, type: 'Biasa' }, { a: 10, b: 2, type: 'Biasa' }, { a: 10, b: 5, type: 'Biasa' }, { a: 12, b: 2, type: 'Biasa' }, { a: 12, b: 3, type: 'Biasa' }
+                        ]
+                    },
+                    {
+                        id: 'level2', tabLabel: 'Lv.2 Belasan', title: 'Level 2: Pembagian Lanjutan', badge: 'Seru', colorClass: 'amber', icon: '2️⃣',
+                        description: 'Gunakan hafalan perkalianmu untuk menjawab cepat dan tepat.',
+                        nextTab: 'level3', nextLabel: 'Lanjut ke Level 3 (Puluhan) ➡️',
+                        questions: [
+                            { a: 14, b: 2, type: 'Biasa' }, { a: 15, b: 3, type: 'Biasa' }, { a: 16, b: 4, type: 'Biasa' }, { a: 18, b: 3, type: 'Biasa' }, { a: 20, b: 4, type: 'Biasa' },
+                            { a: 20, b: 5, type: 'Biasa' }, { a: 24, b: 4, type: 'Biasa' }, { a: 25, b: 5, type: 'Biasa' }, { a: 27, b: 3, type: 'Biasa' }, { a: 30, b: 5, type: 'Biasa' }
+                        ]
+                    },
+                    {
+                        id: 'level3', tabLabel: 'Lv.3 Puluhan', title: 'Level 3: Pembagian Puluhan Mudah', badge: 'Menantang', colorClass: 'emerald', icon: '3️⃣',
+                        description: 'Bagi angka puluhan dulu dari kiri, lalu bagi angka satuannya.',
+                        nextTab: 'level4', nextLabel: 'Lanjut ke Level 4 (Ratusan) ➡️',
+                        questions: [
+                            { a: 24, b: 2, type: 'Biasa' }, { a: 26, b: 2, type: 'Biasa' }, { a: 42, b: 2, type: 'Biasa' }, { a: 48, b: 2, type: 'Biasa' }, { a: 64, b: 2, type: 'Biasa' },
+                            { a: 36, b: 3, type: 'Biasa' }, { a: 63, b: 3, type: 'Biasa' }, { a: 69, b: 3, type: 'Biasa' }, { a: 48, b: 4, type: 'Biasa' }, { a: 84, b: 4, type: 'Biasa' }
+                        ]
+                    },
+                    {
+                        id: 'level4', tabLabel: 'Lv.4 Ratusan', title: 'Level 4: Pembagian Ratusan Sederhana', badge: 'Jagoan', colorClass: 'violet', icon: '4️⃣',
+                        description: 'Tahap terakhir! Bagi pelan-pelan dari ratusan, puluhan, lalu satuan.',
+                        nextTab: 'materi', nextLabel: 'Kembali ke Panduan 📘',
+                        questions: [
+                            { a: 100, b: 2, type: 'Biasa' }, { a: 200, b: 4, type: 'Biasa' }, { a: 246, b: 2, type: 'Biasa' }, { a: 428, b: 2, type: 'Biasa' }, { a: 624, b: 2, type: 'Biasa' },
+                            { a: 369, b: 3, type: 'Biasa' }, { a: 630, b: 3, type: 'Biasa' }, { a: 484, b: 4, type: 'Biasa' }, { a: 550, b: 5, type: 'Biasa' }, { a: 840, b: 4, type: 'Biasa' }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Fungsi menghitung jawaban benar berdasarkan operasi
+        function calculateAnswer(op, a, b) {
+            if (op === 'tambah') return a + b;
+            if (op === 'kurang') return a - b;
+            if (op === 'kali') return a * b;
+            if (op === 'bagi') return a / b;
+            return 0;
+        }
+
+        // Menyimpan status jawaban benar/salah di semua operasi
+        const correctState = {};
+
+        // Palet warna dinamis per level
+        const themeStyles = {
+            sky: {
+                bg: 'bg-sky-50/80',
+                border: 'border-sky-200',
+                title: 'text-sky-800',
+                badge: 'bg-sky-500 text-white',
+                btn: 'bg-sky-500 hover:bg-sky-600'
+            },
+            amber: {
+                bg: 'bg-amber-50/80',
+                border: 'border-amber-200',
+                title: 'text-amber-800',
+                badge: 'bg-amber-500 text-white',
+                btn: 'bg-amber-500 hover:bg-amber-600'
+            },
+            emerald: {
+                bg: 'bg-emerald-50/80',
+                border: 'border-emerald-200',
+                title: 'text-emerald-800',
+                badge: 'bg-emerald-500 text-white',
+                btn: 'bg-emerald-500 hover:bg-emerald-600'
+            },
+            violet: {
+                bg: 'bg-violet-50/80',
+                border: 'border-violet-200',
+                title: 'text-violet-800',
+                badge: 'bg-violet-600 text-white',
+                btn: 'bg-violet-600 hover:bg-violet-700'
+            }
+        };
+
+        // Fungsi merender seluruh soal untuk operasi yang sedang aktif
+        function renderAllLevels() {
+            const opData = operationsData[currentOp];
+
+            // Perbarui label tab level sesuai operasi
+            opData.levels.forEach(level => {
+                const btn = document.querySelector(`.tab-btn[data-tab="${level.id}"] span:last-child`);
+                if (btn) btn.textContent = level.tabLabel;
+            });
+
+            opData.levels.forEach(level => {
+                const container = document.getElementById(`tab-${level.id}`);
+                const style = themeStyles[level.colorClass];
+
+                let cardsHTML = level.questions.map((q, idx) => {
+                    const qKey = `${currentOp}-${level.id}-${idx}`;
+                    const answer = calculateAnswer(currentOp, q.a, q.b);
+                    const tagColor = (q.type === 'Menyimpan' || q.type === 'Meminjam')
+                        ? 'bg-rose-100 text-rose-700' 
+                        : (q.type === 'Hasil Belasan' || q.type === 'Menantang' || q.type === 'Trik 10' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600');
+
+                    return `
+                        <div id="card-${qKey}" class="soal-card bg-white rounded-2xl p-4 sm:p-5 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition-all">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-extrabold text-slate-400">NO. ${idx + 1}</span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${tagColor}">${q.type}</span>
+                            </div>
+                            
+                            <!-- Tampilan Soal Susun Samping -->
+                            <div class="flex items-center justify-center gap-2 sm:gap-3 my-2">
+                                <span class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono">${q.a}</span>
+                                <span class="text-xl sm:text-2xl font-bold text-slate-400">${opData.symbol}</span>
+                                <span class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono">${q.b}</span>
+                                <span class="text-xl sm:text-2xl font-bold text-slate-400">=</span>
+                                <input 
+                                    type="number" 
+                                    id="input-${qKey}" 
+                                    data-answer="${answer}"
+                                    data-key="${qKey}"
+                                    placeholder="?"
+                                    onkeydown="if(event.key==='Enter') checkSingle('${qKey}', ${answer})"
+                                    class="w-20 sm:w-24 text-center text-2xl font-extrabold font-mono py-1.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition"
+                                >
+                            </div>
+
+                            <!-- Area Umpan Balik & Tombol Periksa -->
+                            <div class="mt-3 flex items-center justify-between gap-2 no-print">
+                                <div id="feedback-${qKey}" class="text-sm font-bold min-h-[20px]"></div>
+                                <button onclick="checkSingle('${qKey}', ${answer})" class="px-3.5 py-1.5 bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 font-bold text-xs rounded-xl transition cursor-pointer">
+                                    Cek
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="${style.bg} rounded-3xl p-5 sm:p-7 shadow-md border-2 ${style.border}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                            <div>
+                                <div class="inline-flex items-center gap-2 mb-1">
+                                    <span class="text-2xl">${level.icon}</span>
+                                    <span class="text-xs font-bold px-3 py-0.5 rounded-full ${style.badge}">${level.badge}</span>
+                                </div>
+                                <h2 class="text-2xl font-bold ${style.title}">${level.title}</h2>
+                                <p class="text-slate-600 text-sm sm:text-base mt-1">${level.description}</p>
+                            </div>
+                            <button onclick="checkLevel('${level.id}')" class="no-print px-5 py-2.5 ${style.btn} text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                                <span>✅</span> Cek Semua Level Ini
+                            </button>
+                        </div>
+
+                        <!-- Grid Soal -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${cardsHTML}
+                        </div>
+
+                        <!-- Navigasi Level Berikutnya -->
+                        <div class="mt-7 flex justify-end no-print">
+                            <button onclick="switchTab('${level.nextTab}')" class="px-6 py-3 bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 font-bold rounded-2xl shadow-sm transition cursor-pointer">
+                                ${level.nextLabel}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Pulihkan status jika sebelumnya sudah dijawab benar
+                level.questions.forEach((q, idx) => {
+                    const qKey = `${currentOp}-${level.id}-${idx}`;
+                    if (correctState[qKey]) {
+                        const input = document.getElementById(`input-${qKey}`);
+                        const feedback = document.getElementById(`feedback-${qKey}`);
+                        const card = document.getElementById(`card-${qKey}`);
+                        if (input) {
+                            input.value = calculateAnswer(currentOp, q.a, q.b);
+                            input.classList.add('border-emerald-500', 'text-emerald-700');
+                        }
+                        if (feedback) feedback.innerHTML = '<span class="text-emerald-600">Hebat! Benar! 🎉</span>';
+                        if (card) card.className = 'soal-card bg-emerald-50/70 rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-sm flex flex-col justify-between transition-all';
+                    }
+                });
+            });
+        }
+
+        // Fungsi pindah operasi matematika
+        function switchOperation(op) {
+            currentOp = op;
+            document.querySelectorAll('.op-btn').forEach(btn => {
+                if (btn.dataset.op === op) {
+                    btn.className = 'op-btn p-2.5 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer bg-sky-500 text-white border-sky-600 shadow-md';
+                } else {
+                    btn.className = 'op-btn p-2.5 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-sky-50 hover:border-sky-200';
+                }
+            });
+            renderAllLevels();
+            switchTab('materi');
+        }
+
+        // Fungsi pindah tab
+        function switchTab(tabName) {
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Tampilkan tab yang dipilih (untuk 'materi', sesuaikan dengan operasi aktif)
+            const targetId = tabName === 'materi' ? operationsData[currentOp].materiTabId : `tab-${tabName}`;
+            document.getElementById(targetId).classList.remove('hidden');
+
+            // Jika membuka Bank Soal, sinkronkan dengan operasi aktif lalu buat 100 soal
+            if (tabName === 'bank') {
+                const opSelect = document.getElementById('bank-op-select');
+                if (opSelect) opSelect.value = currentOp;
+                if (currentBankQuestions.length === 0 || lastBankOp !== currentOp) {
+                    generateBankQuestions();
+                }
+            }
+
+            // Perbarui gaya tombol aktif
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = btn.dataset.tab === 'bank'
+                        ? 'tab-btn w-full p-3 rounded-2xl font-bold text-sm transition border-2 flex items-center justify-center gap-2 cursor-pointer bg-indigo-500 text-white border-indigo-600 shadow-md'
+                        : 'tab-btn p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer bg-indigo-500 text-white border-indigo-600 shadow-md';
+                } else {
+                    btn.className = btn.dataset.tab === 'bank'
+                        ? 'tab-btn w-full p-3 rounded-2xl font-bold text-sm transition border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 flex items-center justify-center gap-2 cursor-pointer'
+                        : 'tab-btn p-3 rounded-2xl font-bold text-sm transition border-2 flex flex-col items-center gap-1 cursor-pointer bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200';
+                }
+            });
+
+            // Sembunyikan toast saat berpindah halaman
+            document.getElementById('toast-box').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Memeriksa satu soal
+        function checkSingle(qKey, correctAnswer) {
+            const input = document.getElementById(`input-${qKey}`);
+            const feedback = document.getElementById(`feedback-${qKey}`);
+            const card = document.getElementById(`card-${qKey}`);
+            const val = input.value.trim();
+
+            if (val === '') {
+                feedback.innerHTML = '<span class="text-amber-600">Isi dulu ya 😊</span>';
+                card.className = 'soal-card bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm flex flex-col justify-between transition-all';
+                return false;
+            }
+
+            const numVal = parseInt(val, 10);
+            if (numVal === correctAnswer) {
+                feedback.innerHTML = '<span class="text-emerald-600">Hebat! Benar! 🎉</span>';
+                card.className = 'soal-card bg-emerald-50/70 rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 shadow-sm flex flex-col justify-between transition-all';
+                input.classList.add('border-emerald-500', 'text-emerald-700');
+                input.classList.remove('border-rose-400', 'text-rose-600');
+                correctState[qKey] = true;
+            } else {
+                feedback.innerHTML = `<span class="text-rose-600">Coba lagi ya! 💪</span>`;
+                card.className = 'soal-card bg-rose-50/60 rounded-2xl p-4 sm:p-5 border-2 border-rose-300 shadow-sm flex flex-col justify-between transition-all';
+                input.classList.add('border-rose-400', 'text-rose-600');
+                input.classList.remove('border-emerald-500', 'text-emerald-700');
+                correctState[qKey] = false;
+            }
+
+            updateScore();
+            return correctState[qKey];
+        }
+
+        // Memeriksa seluruh soal dalam satu level
+        function checkLevel(levelId) {
+            const level = operationsData[currentOp].levels.find(l => l.id === levelId);
+            let correctCount = 0;
+
+            level.questions.forEach((q, idx) => {
+                const qKey = `${currentOp}-${levelId}-${idx}`;
+                if (checkSingle(qKey, calculateAnswer(currentOp, q.a, q.b))) {
+                    correctCount++;
+                }
+            });
+
+            if (correctCount === level.questions.length) {
+                showToast(`Luar biasa! Kamu benar semua (${correctCount}/${level.questions.length}) di ${level.title}! 🌟`, 'success');
+            } else {
+                showToast(`Bagus sekali! Benar ${correctCount} dari ${level.questions.length} soal. Yuk perbaiki yang masih merah! 💪`, 'info');
+            }
+        }
+
+        // Memperbarui skor dan progress bar
+        function updateScore() {
+            const totalCorrect = Object.values(correctState).filter(Boolean).length;
+            const totalQuestions = 160;
+            const pct = Math.round((totalCorrect / totalQuestions) * 100);
+
+            document.getElementById('total-score').textContent = totalCorrect;
+            document.getElementById('total-max').textContent = totalQuestions;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // Menampilkan notifikasi halus tanpa alert()
+        function showToast(message, type) {
+            const box = document.getElementById('toast-box');
+            box.textContent = message;
+            if (type === 'success') {
+                box.className = 'no-print pop-in rounded-2xl p-4 font-bold text-center shadow-md border-2 bg-emerald-100 text-emerald-800 border-emerald-300';
+            } else {
+                box.className = 'no-print pop-in rounded-2xl p-4 font-bold text-center shadow-md border-2 bg-sky-100 text-sky-800 border-sky-300';
+            }
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Mengulang semua jawaban
+        function resetAllAnswers() {
+            Object.keys(correctState).forEach(k => delete correctState[k]);
+            renderAllLevels();
+            updateScore();
+            showToast('Semua jawaban sudah dibersihkan. Selamat belajar ulang! ✨', 'info');
+        }
+
+        // =======================================================
+        // BANK SOAL (100 SOAL PER LEVEL, SIAP CETAK)
+        // =======================================================
+        let currentBankQuestions = [];
+        let lastBankOp = '';
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function createBankQuestion(op, level) {
+            let a = 1, b = 1;
+            if (op === 'tambah') {
+                if (level === 'level1') { a = randInt(1, 9); b = randInt(1, 9); }
+                else if (level === 'level2') { a = randInt(11, 19); b = randInt(2, 15); }
+                else if (level === 'level3') { a = randInt(20, 89); b = randInt(11, 69); }
+                else { a = randInt(101, 599); b = randInt(101, 399); }
+            } else if (op === 'kurang') {
+                if (level === 'level1') { a = randInt(3, 9); b = randInt(1, a - 1); }
+                else if (level === 'level2') { a = randInt(12, 19); b = randInt(2, 9); }
+                else if (level === 'level3') { a = randInt(30, 99); b = randInt(11, a - 5); }
+                else { a = randInt(250, 999); b = randInt(101, a - 50); }
+            } else if (op === 'kali') {
+                if (level === 'level1') { a = randInt(1, 5); b = randInt(2, 6); }
+                else if (level === 'level2') { a = randInt(6, 10); b = randInt(2, 9); }
+                else if (level === 'level3') {
+                    // Puluhan x satuan tanpa menyimpan (hasil satuan < 10)
+                    const tens = randInt(1, 4);
+                    b = randInt(2, 4);
+                    const ones = randInt(0, Math.floor(9 / b));
+                    a = tens * 10 + ones;
+                } else {
+                    // Puluhan x satuan dengan menyimpan
+                    a = randInt(14, 39);
+                    b = randInt(3, 6);
+                }
+            } else if (op === 'bagi') {
+                if (level === 'level1') { b = randInt(2, 5); const res = randInt(1, 6); a = b * res; }
+                else if (level === 'level2') { b = randInt(2, 6); const res = randInt(4, 9); a = b * res; }
+                else if (level === 'level3') {
+                    b = randInt(2, 4);
+                    const tens = randInt(1, 3) * b;
+                    const ones = randInt(1, 2) * b;
+                    a = (tens % 10 === 0 ? tens : (tens * 10)) + (ones < 10 ? ones : b);
+                    if (a < 20 || a > 99) a = b * randInt(11, 22);
+                } else {
+                    b = randInt(2, 5);
+                    const res = randInt(50, 220);
+                    a = b * res;
+                }
+            }
+            return { a, b, answer: calculateAnswer(op, a, b) };
+        }
+
+        function generateBankQuestions() {
+            const op = document.getElementById('bank-op-select').value;
+            const level = document.getElementById('bank-level-select').value;
+            lastBankOp = op;
+
+            currentBankQuestions = [];
+            for (let i = 0; i < 100; i++) {
+                currentBankQuestions.push(createBankQuestion(op, level));
+            }
+
+            const opNames = { tambah: 'Penjumlahan', kurang: 'Pengurangan', kali: 'Perkalian', bagi: 'Pembagian' };
+            const levelText = document.getElementById('bank-level-select').selectedOptions[0].text;
+            document.getElementById('bank-title').textContent = `Bank Soal ${opNames[op]} — ${levelText}`;
+
+            renderBankGrid();
+        }
+
+        function renderBankGrid() {
+            const op = document.getElementById('bank-op-select').value;
+            const symbol = operationsData[op].symbol;
+            const showAns = document.getElementById('bank-show-answers').checked;
+            const grid = document.getElementById('bank-grid');
+
+            grid.innerHTML = currentBankQuestions.map((q, idx) => `
+                <div class="bank-item bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2 font-mono text-sm sm:text-base font-bold text-slate-800">
+                    <span class="text-xs font-sans font-extrabold text-slate-400 w-6 shrink-0">${idx + 1}.</span>
+                    <span class="whitespace-nowrap">${q.a} ${symbol} ${q.b} =</span>
+                    ${showAns
+                        ? `<span class="text-emerald-700 font-extrabold">${q.answer}</span>`
+                        : `<span class="border-b-2 border-slate-400 flex-1 h-4 min-w-[24px]"></span>`
+                    }
+                </div>
+            `).join('');
+        }
+
+        function printBankOnly() {
+            // Sembunyikan sementara bagian level lain agar hanya Bank Soal yang tercetak
+            const levels = ['tab-level1', 'tab-level2', 'tab-level3', 'tab-level4'];
+            levels.forEach(id => document.getElementById(id).classList.remove('print-block'));
+            window.print();
+            setTimeout(() => {
+                levels.forEach(id => document.getElementById(id).classList.add('print-block'));
+            }, 500);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function() {
+            switchOperation('tambah');
+            updateScore();
+        };
+    </script>
+</body>
+</html>
